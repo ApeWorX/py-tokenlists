@@ -108,6 +108,47 @@ def test_add_updates_local_tokenlist(runner, cli):
     assert written["tokens"][0]["tags"] == ["stablecoin"]
 
 
+def test_add_bumps_tokenlist_version(runner, cli):
+    Path("tokenlist.json").write_text(
+        json.dumps(
+            {
+                "name": "My Token List",
+                "timestamp": "2024-01-01T00:00:00Z",
+                "version": {"major": 1, "minor": 0, "patch": 0},
+                "tokens": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    result = runner.invoke(
+        cli,
+        [
+            "manage",
+            "add",
+            "tokenlist.json",
+            "--chain-id",
+            "1",
+            "--address",
+            "0x0000000000000000000000000000000000000001",
+            "--name",
+            "Token",
+            "--symbol",
+            "TKN",
+            "--decimals",
+            "18",
+            "--bump-version",
+            "minor",
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    assert "v1.1.0" in result.output
+
+    written = json.loads(Path("tokenlist.json").read_text(encoding="utf-8"))
+    assert written["version"] == {"major": 1, "minor": 1, "patch": 0}
+    assert written["tokens"][0]["symbol"] == "TKN"
+
+
 def test_install_from_local_path(runner, cli):
     Path("tokenlist.json").write_text(
         json.dumps(
