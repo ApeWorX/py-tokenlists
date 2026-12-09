@@ -161,6 +161,9 @@ class TokenListVersion(BaseModel):
     minor: int
     patch: int
 
+    # NOTE: Must not be frozen so that `TokenList.bump_version` can update it
+    model_config = ConfigDict(frozen=False)
+
     @field_validator("*")
     def no_negative_version_numbers(cls, v: int):
         if v < 0:
