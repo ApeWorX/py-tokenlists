@@ -1,6 +1,6 @@
 import httpx
 import pytest
-from hypothesis import HealthCheck, given, settings
+from hypothesis import HealthCheck, example, given, settings
 from hypothesis_jsonschema import from_schema
 from pydantic import ValidationError
 
@@ -14,7 +14,7 @@ def clean_data(tl: dict) -> dict:
     # NOTE: Timestamps can be in any format, and our processing handles it okay
     #       However, for testing purposes, we want the output format to line up,
     #       and unfortunately there is some ambiguity in ISO timestamp formats.
-    tl["timestamp"] = tl["timestamp"].replace("Z", "+00:00")
+    tl["timestamp"] = tl["timestamp"].replace("Z", "+00:00").replace("-00:00", "+00:00")
 
     # NOTE: We do not implement `tokenMap` schema version yet
     if "tokenMap" in tl:
@@ -29,6 +29,22 @@ def comparable_data(tl: dict) -> dict:
 
 @pytest.mark.fuzzing
 @given(token_list=from_schema(TOKENLISTS_SCHEMA_JSON))
+@example(
+    token_list={
+        "name": "Test",
+        "timestamp": "2000-01-01T00:00:00-00:00",
+        "version": {"major": 0, "minor": 0, "patch": 0},
+        "tokens": [
+            {
+                "chainId": 1,
+                "address": "0x0000000000000000000000000000000000000000",
+                "name": "",
+                "decimals": 0,
+                "symbol": "",
+            }
+        ],
+    }
+)
 @settings(suppress_health_check=(HealthCheck.too_slow,))
 def test_schema(token_list):
     try:
