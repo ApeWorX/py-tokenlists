@@ -11,7 +11,7 @@ else:  # pragma: no cover
 
 DEFAULT_CACHE_PATH = Path.home().joinpath(".tokenlists")
 
-UNISWAP_ENS_TOKENLISTS_HOST = "https://wispy-bird-88a7.uniswap.workers.dev/?url=http://{}.link"
+UNISWAP_ENS_TOKENLISTS_HOST = "https://{}.limo"
 SUGGESTED_TOKENLISTS_SOURCE_URL = (
     "https://raw.githubusercontent.com/Uniswap/tokenlists-org/master/src/token-lists.json"
 )

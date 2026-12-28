@@ -11,7 +11,7 @@
     "name": "Optimism",
     "homepage": "https://optimism.io/"
   },
-  "https://ipfs.io/ipns/tokens.uniswap.org": {
+  "https://tokens.uniswap.org": {
     "name": "Uniswap Default List",
     "homepage": ""
   }

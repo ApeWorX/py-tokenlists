@@ -25,7 +25,7 @@ def test_suggestions(runner, cli):
     assert result.exit_code == 0
     assert "Suggested Token Lists:" in result.output
     assert "Uniswap Default List" in result.output
-    assert "https://ipfs.io/ipns/tokens.uniswap.org" in result.output
+    assert "https://tokens.uniswap.org" in result.output
 
 
 def test_install(runner, cli):
