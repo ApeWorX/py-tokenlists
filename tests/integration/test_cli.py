@@ -64,6 +64,8 @@ def test_new_writes_empty_tokenlist_to_selected_path(runner, cli):
     assert written["tokens"] == []
     assert written["version"] == {"major": 1, "minor": 0, "patch": 0}
     assert written["keywords"] == ["stablecoin", "dex"]
+    # NOTE: The schema does not allow `null` for fields that are not set
+    assert set(written) == {"name", "timestamp", "version", "tokens", "keywords"}
 
 
 def test_add_updates_local_tokenlist(runner, cli):
@@ -73,7 +75,16 @@ def test_add_updates_local_tokenlist(runner, cli):
                 "name": "My Token List",
                 "timestamp": "2024-01-01T00:00:00Z",
                 "version": {"major": 1, "minor": 0, "patch": 0},
-                "tokens": [],
+                "tokens": [
+                    {
+                        "chainId": 1,
+                        "address": "0x0000000000000000000000000000000000000002",
+                        "name": "Other",
+                        "decimals": 6,
+                        "symbol": "OTH",
+                        "extensions": {"note": None},
+                    }
+                ],
             }
         ),
         encoding="utf-8",
@@ -104,8 +115,26 @@ def test_add_updates_local_tokenlist(runner, cli):
 
     written = json.loads(Path("tokenlist.json").read_text(encoding="utf-8"))
     assert written["version"] == {"major": 1, "minor": 0, "patch": 0}
-    assert written["tokens"][0]["symbol"] == "TKN"
-    assert written["tokens"][0]["tags"] == ["stablecoin"]
+    assert written["tokens"][1]["symbol"] == "TKN"
+    assert written["tokens"][1]["tags"] == ["stablecoin"]
+    # NOTE: The schema allows `null` inside `extensions`, so it is kept
+    assert written["tokens"][0] == {
+        "chainId": 1,
+        "address": "0x0000000000000000000000000000000000000002",
+        "name": "Other",
+        "decimals": 6,
+        "symbol": "OTH",
+        "extensions": {"note": None},
+    }
+    assert set(written) == {"name", "timestamp", "version", "tokens"}
+    assert set(written["tokens"][1]) == {
+        "chainId",
+        "address",
+        "name",
+        "decimals",
+        "symbol",
+        "tags",
+    }
 
 
 def test_add_bumps_tokenlist_version(runner, cli):

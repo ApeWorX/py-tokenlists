@@ -258,7 +258,10 @@ class TokenList(BaseModel):
     def save(self, path: str | Path) -> Path:
         tokenlist_path = Path(path)
         tokenlist_path.parent.mkdir(parents=True, exist_ok=True)
-        tokenlist_path.write_text(self.model_dump_json(indent=2), encoding="utf-8")
+        # NOTE: Optional fields can't be `null` in the tokenlist schema, so leave them out
+        tokenlist_path.write_text(
+            self.model_dump_json(indent=2, exclude_none=True), encoding="utf-8"
+        )
         return tokenlist_path
 
     def add_token(self, token_info: TokenInfo) -> "TokenList":
