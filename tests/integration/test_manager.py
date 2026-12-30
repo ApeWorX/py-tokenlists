@@ -131,6 +131,11 @@ def test_install_persists_resolved_source_url(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "DEFAULT_CACHE_PATH", cache_path)
     monkeypatch.chdir(tmp_path)
 
+    token = {
+        **_token("AAA", "0x0000000000000000000000000000000000000001"),
+        "extensions": {"note": None},
+    }
+
     class FakeResponse:
         text = ""
         url = "https://example.com/tokenlist.json"
@@ -143,7 +148,7 @@ def test_install_persists_resolved_source_url(tmp_path, monkeypatch):
                 "name": "Alpha",
                 "timestamp": "2024-01-01T00:00:00Z",
                 "version": {"major": 1, "minor": 0, "patch": 0},
-                "tokens": [_token("AAA", "0x0000000000000000000000000000000000000001")],
+                "tokens": [token],
             }
 
     requested = {}
@@ -159,6 +164,9 @@ def test_install_persists_resolved_source_url(tmp_path, monkeypatch):
 
     cached = json.loads(cache_path.joinpath("Alpha.json").read_text())
     assert cached["tokenlistsSourceUrl"] == "https://example.com/tokenlist.json"
+    # NOTE: Fields that are not set are left out, `null` inside `extensions` is kept
+    assert set(cached) == {"name", "timestamp", "version", "tokens", "tokenlistsSourceUrl"}
+    assert cached["tokens"] == [token]
     assert requested["uri"] == "https://example.com/install.json"
     assert requested["kwargs"]["follow_redirects"] is True
 
