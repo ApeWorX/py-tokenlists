@@ -4,7 +4,7 @@
 
 ## Dependencies
 
-- [python3](https://www.python.org/downloads/release/python-368/) version 3.8 or greater, python3-dev
+- [python3](https://www.python.org/downloads/) version 3.10 or greater, python3-dev
 
 ## Installation
 
@@ -16,14 +16,14 @@ You can install the latest release via [`pip`](https://pypi.org/project/pip/):
 pip install tokenlists
 ```
 
-### via `setuptools`
+### from source
 
-You can clone the repository and use [`setuptools`](https://github.com/pypa/setuptools) for the most up-to-date version:
+You can clone the repository and install it with `pip` for the most up-to-date version:
 
 ```bash
 git clone https://github.com/ApeWorX/py-tokenlists.git
 cd py-tokenlists
-python3 setup.py install
+python3 -m pip install .
 ```
 
 ## Quick Usage
@@ -36,21 +36,22 @@ python3 setup.py install
 []
 
 >>> tlm.install_tokenlist("tokens.1inch.eth")
+'1inch default token list'
 >>> tlm.available_tokenlists()
-['1inch']
+['1inch default token list']
 ```
 
 You can also author and test your own token list locally before publishing it:
 
 ```bash
-tokenlists new ./tokenlist.json --name "My Token List" --keyword defi --keyword dex
-tokenlists add ./tokenlist.json --chain-id 1 --address 0x0000000000000000000000000000000000000001 --name "Token" --symbol TKN --decimals 18 --tag stablecoin
-tokenlists install ./tokenlist.json
+tokenlists manage new ./tokenlist.json --name "My Token List" --keyword defi --keyword dex
+tokenlists manage add ./tokenlist.json --chain-id 1 --address 0x0000000000000000000000000000000000000001 --name "Token" --symbol TKN --decimals 18 --tag stablecoin --bump-version minor
+tokenlists cache add ./tokenlist.json
 ```
 
-If you omit required options from `tokenlists new` or `tokenlists add`, the CLI will prompt for the missing values. When a token is added to a list, the list timestamp is refreshed and the semantic version is bumped from `major.minor.patch` to the next minor version, following the token list update rules for additive changes.
+If you omit required options from `tokenlists manage new` or `tokenlists manage add`, the CLI will prompt for the missing values. When a token is added to a list, the list timestamp is refreshed. The semantic version only changes if you pass `--bump-version` with `major`, `minor` or `patch`. The [token list update rules](https://github.com/Uniswap/token-lists#semantic-versioning) ask for a minor bump when tokens are added.
 
-Publishing is simply serving the generated JSON somewhere reachable by your users. Once hosted, install and verify it with `tokenlists install <url>`.
+Publishing is simply serving the generated JSON somewhere reachable by your users. Once hosted, install it with `tokenlists cache add <url>` and check that it shows up in `tokenlists cache list`.
 
 Token lookup order is controlled locally through `pyproject.toml`:
 
@@ -63,4 +64,4 @@ HTTP downloads use `httpx` and honor the standard environment variables that HTT
 
 ## License
 
-This project is licensed under the [MIT license](LICENSE).
+This project is licensed under the [Apache 2.0 license](LICENSE).
