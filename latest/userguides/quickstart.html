@@ -76,7 +76,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#dependencies">Dependencies</a></li>
 <li><a class="reference internal" href="#installation">Installation</a><ul>
 <li><a class="reference internal" href="#via-pip">via <code class="docutils literal notranslate"><span class="pre">pip</span></code></a></li>
-<li><a class="reference internal" href="#via-setuptools">via <code class="docutils literal notranslate"><span class="pre">setuptools</span></code></a></li>
+<li><a class="reference internal" href="#from-source">from source</a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#quick-usage">Quick Usage</a></li>
@@ -152,7 +152,7 @@ data-aria-dark="Switch to auto color mode">
 <section id="dependencies">
 <h2>Dependencies<a class="headerlink" href="#dependencies" title="Link to this heading">#</a></h2>
 <ul class="simple">
-<li><p><a class="reference external" href="https://www.python.org/downloads/release/python-368/">python3</a> version 3.8 or greater, python3-dev</p></li>
+<li><p><a class="reference external" href="https://www.python.org/downloads/">python3</a> version 3.10 or greater, python3-dev</p></li>
 </ul>
 </section>
 <section id="installation">
@@ -164,12 +164,12 @@ data-aria-dark="Switch to auto color mode">
 </span></pre></div>
 </div>
 </section>
-<section id="via-setuptools">
-<h3>via <code class="docutils literal notranslate"><span class="pre">setuptools</span></code><a class="headerlink" href="#via-setuptools" title="Link to this heading">#</a></h3>
-<p>You can clone the repository and use <a class="reference external" href="https://github.com/pypa/setuptools"><code class="docutils literal notranslate"><span class="pre">setuptools</span></code></a> for the most up-to-date version:</p>
+<section id="from-source">
+<h3>from source<a class="headerlink" href="#from-source" title="Link to this heading">#</a></h3>
+<p>You can clone the repository and install it with <code class="docutils literal notranslate"><span class="pre">pip</span></code> for the most up-to-date version:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">git<span class="w"> </span>clone<span class="w"> </span>https://github.com/ApeWorX/py-tokenlists.git
 </span><span data-line="2"><span class="nb">cd</span><span class="w"> </span>py-tokenlists
-</span><span data-line="3">python3<span class="w"> </span>setup.py<span class="w"> </span>install
+</span><span data-line="3">python3<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>.
 </span></pre></div>
 </div>
 </section>
@@ -183,18 +183,19 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="5"><span class="go">[]</span>
 </span><span data-line="6">
 </span><span data-line="7"><span class="gp">&gt;&gt;&gt; </span><span class="n">tlm</span><span class="o">.</span><span class="n">install_tokenlist</span><span class="p">(</span><span class="s2">"tokens.1inch.eth"</span><span class="p">)</span>
-</span><span data-line="8"><span class="gp">&gt;&gt;&gt; </span><span class="n">tlm</span><span class="o">.</span><span class="n">available_tokenlists</span><span class="p">()</span>
-</span><span data-line="9"><span class="go">['1inch']</span>
+</span><span data-line="8"><span class="go">'1inch default token list'</span>
+</span><span data-line="9"><span class="gp">&gt;&gt;&gt; </span><span class="n">tlm</span><span class="o">.</span><span class="n">available_tokenlists</span><span class="p">()</span>
+</span><span data-line="10"><span class="go">['1inch default token list']</span>
 </span></pre></div>
 </div>
 <p>You can also author and test your own token list locally before publishing it:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">tokenlists<span class="w"> </span>new<span class="w"> </span>./tokenlist.json<span class="w"> </span>--name<span class="w"> </span><span class="s2">"My Token List"</span><span class="w"> </span>--keyword<span class="w"> </span>defi<span class="w"> </span>--keyword<span class="w"> </span>dex
-</span><span data-line="2">tokenlists<span class="w"> </span>add<span class="w"> </span>./tokenlist.json<span class="w"> </span>--chain-id<span class="w"> </span><span class="m">1</span><span class="w"> </span>--address<span class="w"> </span>0x0000000000000000000000000000000000000001<span class="w"> </span>--name<span class="w"> </span><span class="s2">"Token"</span><span class="w"> </span>--symbol<span class="w"> </span>TKN<span class="w"> </span>--decimals<span class="w"> </span><span class="m">18</span><span class="w"> </span>--tag<span class="w"> </span>stablecoin
-</span><span data-line="3">tokenlists<span class="w"> </span>install<span class="w"> </span>./tokenlist.json
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">tokenlists<span class="w"> </span>manage<span class="w"> </span>new<span class="w"> </span>./tokenlist.json<span class="w"> </span>--name<span class="w"> </span><span class="s2">"My Token List"</span><span class="w"> </span>--keyword<span class="w"> </span>defi<span class="w"> </span>--keyword<span class="w"> </span>dex
+</span><span data-line="2">tokenlists<span class="w"> </span>manage<span class="w"> </span>add<span class="w"> </span>./tokenlist.json<span class="w"> </span>--chain-id<span class="w"> </span><span class="m">1</span><span class="w"> </span>--address<span class="w"> </span>0x0000000000000000000000000000000000000001<span class="w"> </span>--name<span class="w"> </span><span class="s2">"Token"</span><span class="w"> </span>--symbol<span class="w"> </span>TKN<span class="w"> </span>--decimals<span class="w"> </span><span class="m">18</span><span class="w"> </span>--tag<span class="w"> </span>stablecoin<span class="w"> </span>--bump-version<span class="w"> </span>minor
+</span><span data-line="3">tokenlists<span class="w"> </span>cache<span class="w"> </span>add<span class="w"> </span>./tokenlist.json
 </span></pre></div>
 </div>
-<p>If you omit required options from <code class="docutils literal notranslate"><span class="pre">tokenlists</span> <span class="pre">new</span></code> or <code class="docutils literal notranslate"><span class="pre">tokenlists</span> <span class="pre">add</span></code>, the CLI will prompt for the missing values. When a token is added to a list, the list timestamp is refreshed and the semantic version is bumped from <code class="docutils literal notranslate"><span class="pre">major.minor.patch</span></code> to the next minor version, following the token list update rules for additive changes.</p>
-<p>Publishing is simply serving the generated JSON somewhere reachable by your users. Once hosted, install and verify it with <code class="docutils literal notranslate"><span class="pre">tokenlists</span> <span class="pre">install</span> <span class="pre">&lt;url&gt;</span></code>.</p>
+<p>If you omit required options from <code class="docutils literal notranslate"><span class="pre">tokenlists</span> <span class="pre">manage</span> <span class="pre">new</span></code> or <code class="docutils literal notranslate"><span class="pre">tokenlists</span> <span class="pre">manage</span> <span class="pre">add</span></code>, the CLI will prompt for the missing values. When a token is added to a list, the list timestamp is refreshed. The semantic version only changes if you pass <code class="docutils literal notranslate"><span class="pre">--bump-version</span></code> with <code class="docutils literal notranslate"><span class="pre">major</span></code>, <code class="docutils literal notranslate"><span class="pre">minor</span></code> or <code class="docutils literal notranslate"><span class="pre">patch</span></code>. The <a class="reference external" href="https://github.com/Uniswap/token-lists#semantic-versioning">token list update rules</a> ask for a minor bump when tokens are added.</p>
+<p>Publishing is simply serving the generated JSON somewhere reachable by your users. Once hosted, install it with <code class="docutils literal notranslate"><span class="pre">tokenlists</span> <span class="pre">cache</span> <span class="pre">add</span> <span class="pre">&lt;url&gt;</span></code> and check that it shows up in <code class="docutils literal notranslate"><span class="pre">tokenlists</span> <span class="pre">cache</span> <span class="pre">list</span></code>.</p>
 <p>Token lookup order is controlled locally through <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>:</p>
 <div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">[tool.tokenlists]</span>
 </span><span data-line="2"><span class="n">order</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"My Preferred List"</span><span class="p">,</span><span class="w"> </span><span class="s2">"Fallback List"</span><span class="p">]</span>
@@ -204,7 +205,7 @@ data-aria-dark="Switch to auto color mode">
 </section>
 <section id="license">
 <h2>License<a class="headerlink" href="#license" title="Link to this heading">#</a></h2>
-<p>This project is licensed under the <a class="reference external" href="LICENSE">MIT license</a>.</p>
+<p>This project is licensed under the <a class="reference external" href="LICENSE">Apache 2.0 license</a>.</p>
 </section>
 </section>
 
