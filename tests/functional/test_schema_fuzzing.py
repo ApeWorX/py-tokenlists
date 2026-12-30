@@ -14,7 +14,7 @@ def clean_data(tl: dict) -> dict:
     # NOTE: Timestamps can be in any format, and our processing handles it okay
     #       However, for testing purposes, we want the output format to line up,
     #       and unfortunately there is some ambiguity in ISO timestamp formats.
-    tl["timestamp"] = tl["timestamp"].replace("Z", "+00:00")
+    tl["timestamp"] = tl["timestamp"].replace("Z", "+00:00").replace("-00:00", "+00:00")
 
     # NOTE: We do not implement `tokenMap` schema version yet
     if "tokenMap" in tl:
