@@ -167,7 +167,7 @@ class TokenListManager:
 
         self.installed_tokenlists[tokenlist.name] = tokenlist
         token_list_file = self.cache_folder.joinpath(f"{tokenlist.name}.json")
-        token_list_file.write_text(tokenlist.model_dump_json(), encoding="utf-8")
+        token_list_file.write_text(tokenlist.model_dump_json(exclude_none=True), encoding="utf-8")
         self.tokenlist_order = self._build_tokenlist_order()
 
     def _fetch_tokenlist(self, uri: str) -> tuple[TokenList, str]:

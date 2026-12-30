@@ -256,6 +256,36 @@ def test_token_info_displays_tokenlist_name(runner, cli, monkeypatch):
     assert "Token List: Preferred List" in result.output
 
 
+def test_info_shows_no_tags_for_cached_token_without_tags(runner, cli, tmp_path):
+    tokenlist_path = tmp_path / "tokenlist.json"
+    tokenlist_path.write_text(
+        json.dumps(
+            {
+                "name": "Alpha",
+                "timestamp": "2024-01-01T00:00:00Z",
+                "version": {"major": 1, "minor": 0, "patch": 0},
+                "tokens": [
+                    {
+                        "chainId": 1,
+                        "address": "0x0000000000000000000000000000000000000001",
+                        "name": "Token",
+                        "decimals": 18,
+                        "symbol": "TKN",
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    result = runner.invoke(cli, ["cache", "add", str(tokenlist_path)])
+    assert result.exit_code == 0, result.output
+
+    result = runner.invoke(cli, ["info", "TKN"])
+    assert result.exit_code == 0, result.output
+    assert "Tags:" in result.output
+    assert "Tags: None" not in result.output
+
+
 def test_update_warns_when_source_url_missing(runner, cli, monkeypatch):
     class FakeManager:
         def available_tokenlists(self):
