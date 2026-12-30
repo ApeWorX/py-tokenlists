@@ -45,7 +45,7 @@ def list_installed(show_suggested):
             click.echo(f"  {metadata['name']}:")
 
             if homepage := metadata.get("homepage"):
-                click.echo(f"    hompage: {homepage}")
+                click.echo(f"    homepage: {homepage}")
 
             click.echo(f"    uri: {uri}")
 
@@ -57,7 +57,7 @@ def list_installed(show_suggested):
     else:
         click.echo(
             "WARNING: No tokenlists exist! "
-            "Run `tokenlists suggestions` to browse installable lists."
+            "Run `tokenlists cache list --suggested` to browse installable lists."
         )
 
 

@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 
 from tokenlists import __main__ as cli_module
@@ -17,7 +18,13 @@ def test_empty_list(runner, cli):
     result = runner.invoke(cli, ["cache", "list"])
     assert result.exit_code == 0
     assert "No tokenlists exist" in result.output
-    assert "tokenlists suggestions" in result.output
+
+    # NOTE: Run the suggested command, so the hint can't name one that does not exist
+    hint = re.search(r"`tokenlists (.+)`", result.output)
+    assert hint, result.output
+    result = runner.invoke(cli, hint.group(1).split())
+    assert result.exit_code == 0, result.output
+    assert "Suggested Token Lists:" in result.output
 
 
 def test_suggestions(runner, cli):
