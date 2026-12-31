@@ -326,3 +326,40 @@ def test_update_all_updates_each_list(runner, cli, monkeypatch):
     assert updated == ["Alpha", "Beta"]
     assert "Updated 'Alpha'." in result.output
     assert "Updated 'Beta'." in result.output
+
+
+def test_refresh_all_continues_after_a_failure(runner, cli, tmp_path):
+    def write_list(name, minor):
+        path = tmp_path / f"{name}.json"
+        path.write_text(
+            json.dumps(
+                {
+                    "name": name,
+                    "timestamp": "2024-01-01T00:00:00Z",
+                    "version": {"major": 1, "minor": minor, "patch": 0},
+                    "tokens": [],
+                }
+            ),
+            encoding="utf-8",
+        )
+        return path
+
+    for name in ("Alpha", "Beta", "Gamma"):
+        result = runner.invoke(cli, ["cache", "add", str(write_list(name, minor=0))])
+        assert result.exit_code == 0, result.output
+
+    write_list("Alpha", minor=5)
+    (tmp_path / "Beta.json").write_text("{}", encoding="utf-8")
+    write_list("Gamma", minor=5)
+
+    result = runner.invoke(cli, ["cache", "refresh", "--all"])
+    assert result.exit_code == 1
+    assert "Updated 'Alpha'." in result.output
+    assert "Could not update 'Beta'" in result.output
+    assert "Updated 'Gamma'." in result.output
+    assert "Failed to update: Beta" in result.output
+
+    result = runner.invoke(cli, ["cache", "list"])
+    assert "- Alpha (v1.5.0)" in result.output
+    assert "- Beta (v1.0.0)" in result.output
+    assert "- Gamma (v1.5.0)" in result.output

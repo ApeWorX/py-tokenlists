@@ -4,6 +4,7 @@ import re
 from pathlib import Path
 
 import click
+import httpx
 
 from . import config
 from .manager import TokenListManager
@@ -85,8 +86,16 @@ def refresh(name, update_all):
         raise click.ClickException("Provide either a tokenlist name or `--all`.")
 
     tokenlist_names = manager.available_tokenlists() if update_all else [name]
+    failed_names = []
     for tokenlist_name in tokenlist_names:
-        updated_name = manager.update_tokenlist(tokenlist_name)
+        try:
+            updated_name = manager.update_tokenlist(tokenlist_name)
+        except (httpx.HTTPError, httpx.InvalidURL, ValueError) as err:
+            # NOTE: Keep going, so one broken source does not block the other lists
+            click.echo(f"ERROR: Could not update '{tokenlist_name}': {err}", err=True)
+            failed_names.append(tokenlist_name)
+            continue
+
         if updated_name is None:
             click.echo(
                 f"WARNING: Token list '{tokenlist_name}' does not have a stored "
@@ -96,6 +105,9 @@ def refresh(name, update_all):
             click.echo(f"Updated '{tokenlist_name}'.")
         else:
             click.echo(f"Updated '{tokenlist_name}' as '{updated_name}'.")
+
+    if failed_names:
+        raise click.ClickException(f"Failed to update: {', '.join(failed_names)}")
 
 
 @cache.command()
