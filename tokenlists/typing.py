@@ -65,7 +65,9 @@ class TokenInfo(BaseModel):
             raise ValueError(f"Extension depth is greater than 3: {depth}")
 
         # 2. Parse valid extensions
-        if v and "bridgeInfo" in v:
+        if v and v.get("bridgeInfo") is not None:
+            if not isinstance(v["bridgeInfo"], dict):
+                raise ValueError("bridgeInfo must be a dictionary or null")
             # NOTE: Avoid modifying `v`.
             return {
                 **v,
@@ -98,6 +100,13 @@ class TokenInfo(BaseModel):
             return self.extensions["bridgeInfo"]
 
         return None
+
+    @field_validator("tags")
+    def tags_must_not_be_empty(cls, value: list[TagId] | None) -> list[TagId] | None:
+        # NOTE: The token list schema requires tag identifiers to have at least one character
+        if value is not None and "" in value:
+            raise ValueError("Tag identifiers must not be empty")
+        return value
 
     @field_validator("address")
     def address_must_be_supported_format(cls, value: str) -> str:
@@ -203,7 +212,7 @@ class TokenList(BaseModel):
             list(token.tags) if token.tags else [] for token in self.tokens
         )
         # Obtain the set of all enumerated reference tags e.g. "1", "2", etc.
-        token_ref_tags = {tag for tag in set(all_tags) if set(tag) < set("0123456789")}
+        token_ref_tags = {tag for tag in set(all_tags) if tag and set(tag) <= set("0123456789")}
 
         # Compare the enumerated reference tags from the tokens to the tag set in this class
         tokenlist_tags = set(iter(self.tags)) if self.tags else set()
@@ -265,8 +274,15 @@ class TokenList(BaseModel):
         return tokenlist_path
 
     def add_token(self, token_info: TokenInfo) -> "TokenList":
+        def same_address(address: TokenAddress) -> bool:
+            if address.startswith("0x") and token_info.address.startswith("0x"):
+                # Hex addresses are case-insensitive; preserve the stored checksum casing.
+                return address.lower() == token_info.address.lower()
+            # Base58 addresses are case-sensitive.
+            return address == token_info.address
+
         if any(
-            token.chainId == token_info.chainId and token.address == token_info.address
+            token.chainId == token_info.chainId and same_address(token.address)
             for token in self.tokens
         ):
             raise ValueError(
