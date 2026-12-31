@@ -85,9 +85,9 @@ class TokenInfo(BaseModel):
 
         # NOTE: `extensions` is mapping from `str` to either:
         #       - a parsed `dict` type (e.g. `BaseModel`)
-        #       - a "simple" type (e.g. dict, string, integer or boolean value)
+        #       - a "simple" type (e.g. dict, string, number or boolean value)
         for _key, val in d.items():
-            if val is not None and not isinstance(val, (BaseModel, str, int, bool, dict)):
+            if val is not None and not isinstance(val, (BaseModel, str, int, float, bool, dict)):
                 raise ValueError(f"Incorrect extension field value: {val}")
 
         return d
